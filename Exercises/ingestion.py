@@ -31,11 +31,16 @@ for filename in pdf_files:
         print(extension)
         match extension:
             case ".txt" | ".md":
-                print("Type: Plain Text Document")
-                with open(file_path, "r", encoding="utf-8") as f:
-                    lines = f.readlines()
-                    print(f"Details: Contains {len(lines)} lines of text.")
-                break
+                from Py_txt_md_Preprocessing import read_text_file 
+                clean_document = read_text_file(filename)
+                # print(f"Details: Contains {len(clean_document.splitlines())} lines of text.")
+                # if not clean_document:
+                #     print("Empty file, skipping.")
+                #     continue
+                # if extension == ".md":
+                #     chunks, method = chunk_markdown(clean_document, filename.name)
+                # else:
+                #     chunks, method = chunk_plain_text(clean_document, filename.name)
             case ".csv" | ".xlsx":
                 print("Type: Spreadsheet / Tabular Data")
                 print("Details: Structured row and column data.")
@@ -45,12 +50,11 @@ for filename in pdf_files:
                 pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'              
                 clean = preprocess(filename, save_to="preprocessed.png")
                 clean_document = ocr(clean)
-                print(f"{len(clean_document)} chars extracted; cleaned image saved to preprocessed.png")
-                print(clean_document[:300])                
+                # print(f"{len(clean_document)} chars extracted; cleaned image saved to preprocessed.png")
+                # print(clean_document[:300])                
             case ".py":
-                print("Type: Python Script")
-                print("Details: Executable Python source code.")
-                break
+                from Py_Preprocessing import read_python_file
+                clean_document = read_python_file(filename)
             case ".pdf":
                 processor = DocumentPreprocessor(header_margin=50, footer_margin=50)
                 clean_document = processor.extract_and_clean(filename)
@@ -82,7 +86,7 @@ for filename in pdf_files:
         # print(f"Stored {index.ntotal} vectors (dim={index.d})")
 
         index, meta = load()  # reload from disk to show persistence works
-        # for doc, score, m in query_db(index, meta, "how do I search similar text fast?"):
-        #     print(f"{score:.3f} [{m['source']}#{m['chunk_index']}] {doc[:70]}...")
-
+        for doc, score, m in query_db(index, meta, "how do I search similar text fast?"):
+            print(f"COMPLETED : {score:.3f} [{m['source']}#{m['chunk_index']}] {doc[:70]}...")
+        
 
