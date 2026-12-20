@@ -14,8 +14,9 @@ CHUNK_SIZE = 800   # max characters per chunk (bigger ones are re-split)
 MIN_CHARS = 150    # smaller chunks are merged into the next one
 
 NUMBERED = r"^\d+(?:\.\d+)*\.?\s+[A-Z][^\n]{2,80}$"    # e.g. "3.1 Fixed-Size Chunking"
-QUESTION = r"^\s*(?:Q\d*[:.)]|Question\s*\d*[:.])"
-ANSWER = r"^\s*(?:A\d*[:.)]|Answer\s*\d*[:.])"
+QUESTION = r"^\s*(?i:Q\d*[:.)]|Question\s*\d*[:.])"
+QUESTION_NUM = r"^\s*(?i:Question|Q)\s*\d+\s*[:.)]"   # numbered only: "QUESTION 3:", "Q2."
+ANSWER = r"^\s*(?i:A\d*[:.)]|Answer\s*\d*[:.])"
 
 def _count(pattern: str, text: str) -> int:
     return len(re.findall(pattern, text, flags=re.M))
@@ -29,6 +30,8 @@ def analyse(text: str) -> Tuple[str, dict, str]:
     q, a = _count(QUESTION, text), _count(ANSWER, text)
     if q >= 3 and a >= 3 and abs(q - a) <= max(1, q // 4):
         return "marker", {"pattern": QUESTION}, "Q/A pairs"
+    if _count(QUESTION_NUM, text) >= 3 and a == 0:      # numbered exercise lists without answers
+        return "marker", {"pattern": QUESTION_NUM}, "question list"
 
     if _count(r"^#{1,6}\s+\S", text) >= 2:
         return "heading", {}, "markdown headings"

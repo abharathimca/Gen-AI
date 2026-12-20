@@ -1,5 +1,6 @@
-from pathlib import Path
+import ast
 import re
+from pathlib import Path
 
 def read_python_file(path):
     """Read a .py file as text (tolerates odd encodings and Windows line endings)."""

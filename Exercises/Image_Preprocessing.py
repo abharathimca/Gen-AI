@@ -78,9 +78,11 @@ def ocr(img, lang="eng") -> str:
     return pytesseract.image_to_string(img, lang=lang, config="--oem 1 --psm 6").strip()
 
 
-def image_to_chunks(path, chunk_size=200, overlap=40):
-    text = ocr(preprocess(path))
+def image_to_chunks(path):
+    from Chunk_AI import smart_chunk
+    text = ocr(preprocess(str(path)))
+    chunks, _ = smart_chunk(text, verbose=False)
     return [
-        {"text": c, "source": path, "chunk_index": i, "method": "image-ocr"}
-        for i, c in enumerate(chunk_text(text, chunk_size, overlap))
+        {"text": c, "source": str(path), "chunk_index": i, "method": "image-ocr"}
+        for i, c in enumerate(chunks)
     ]

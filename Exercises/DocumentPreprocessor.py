@@ -108,7 +108,7 @@ class DocumentPreprocessor:
         text = re.sub(r'(?m)^\s*(?:Page\s*)?\d+(?:\s*of\s*\d+)?\s*$', '', text, flags=re.IGNORECASE)
 
         # Remove non-printable/control characters (keep standard punctuation and newlines)
-        text = re.sub(r'[^\x20-\x7E\n\t]', '', text)
+        text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
 
         # Collapse multiple spaces/tabs into a single space
         text = re.sub(r'[ \t]+', ' ', text)
